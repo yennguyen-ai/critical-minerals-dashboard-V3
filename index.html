@@ -1,0 +1,2462 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An editorial dashboard showing why critical minerals are not the new oil.">
+  <title>Critical minerals dashboard - Yen Nguyen</title>
+  <style>
+    :root {
+      --paper: #f4efe5;
+      --paper-light: #fbf7ef;
+      --ink: #082f55;
+      --ink-soft: #36566f;
+      --muted: #68777c;
+      --rule: #d3c4ae;
+      --orange: #e86f1d;
+      --ochre: #c68a16;
+      --olive: #66852d;
+      --teal: #087d7b;
+      --red: #a94b3d;
+      --white: #fffdf8;
+      --serif: "Bodoni MT", Didot, "Times New Roman", serif;
+      --sans: "Aptos", "Segoe UI", Arial, sans-serif;
+      --shadow: 0 20px 55px rgba(8, 47, 85, .075);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--sans);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -40px;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg,
+          transparent 0 9%,
+          rgba(255,255,255,.43) 13%,
+          transparent 18% 34%,
+          rgba(148,116,72,.07) 39%,
+          transparent 44% 61%,
+          rgba(255,255,255,.55) 67%,
+          transparent 73% 87%,
+          rgba(142,105,65,.06) 92%,
+          transparent 97%);
+      filter: blur(18px);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: .12;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    }
+
+    button, select { font: inherit; }
+    a { color: inherit; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+
+    header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid rgba(8,47,85,.18);
+    }
+
+    .brand {
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .edition {
+      width: 198px;
+      color: var(--ink-soft);
+      text-align: left;
+    }
+
+    .edition-title {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .author-credit {
+      display: grid;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .credit-row {
+      min-height: 22px;
+      display: grid;
+      grid-template-columns: 23px minmax(0, 1fr);
+      gap: 7px;
+      align-items: center;
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    a.credit-row:hover {
+      color: var(--orange);
+    }
+
+    .person-icon {
+      width: 24px;
+      height: 25px;
+      position: relative;
+    }
+
+    .person-icon::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      position: absolute;
+      top: 0;
+      left: 8px;
+      border: 1.7px solid currentColor;
+      border-radius: 50%;
+    }
+
+    .person-icon::after {
+      content: "";
+      width: 21px;
+      height: 11px;
+      position: absolute;
+      bottom: 0;
+      left: 1px;
+      border: 1.7px solid currentColor;
+      border-bottom: 0;
+      border-radius: 13px 13px 0 0;
+    }
+
+    .linkedin-icon {
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      color: var(--paper-light);
+      background: #0a5c96;
+      border-radius: 3px;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.05em;
+      line-height: 1;
+    }
+
+    .hero {
+      padding: 82px 0 58px;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 64px;
+      align-items: end;
+    }
+
+    .kicker {
+      margin: 0 0 18px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .kicker::after {
+      content: "";
+      display: block;
+      width: 50px;
+      height: 3px;
+      margin-top: 17px;
+      background: var(--ochre);
+    }
+
+    h1 {
+      max-width: 790px;
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: clamp(55px, 7.5vw, 96px);
+      font-weight: 500;
+      line-height: .93;
+      letter-spacing: -.052em;
+    }
+
+    h1 em { color: var(--orange); font-style: normal; }
+
+    .dek {
+      margin: 0 0 5px;
+      padding-left: 23px;
+      border-left: 3px solid var(--ochre);
+      color: #253e50;
+      font-family: var(--serif);
+      font-size: 20px;
+      line-height: 1.5;
+    }
+
+    .pulse {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 13px;
+      margin: 24px 0 62px;
+    }
+
+    .metric {
+      min-height: 154px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(255,253,248,.72);
+      border: 1px solid var(--rule);
+      border-radius: 13px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(7px);
+    }
+
+    .metric strong {
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 44px;
+      font-weight: 500;
+      letter-spacing: -.04em;
+    }
+
+    .metric:nth-child(2) strong { color: var(--orange); }
+    .metric:nth-child(3) strong { color: var(--teal); }
+    .metric:nth-child(4) strong { color: var(--red); }
+    .metric:nth-child(5) strong { color: var(--orange); }
+    .metric span { color: var(--ink-soft); font-size: 12px; line-height: 1.48; }
+
+    .dashboard {
+      margin-bottom: 48px;
+      overflow: hidden;
+      background: rgba(255,253,248,.78);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(9px);
+    }
+
+    .dashboard-head {
+      padding: 24px 27px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      color: var(--white);
+      background: var(--ink);
+    }
+
+    .dashboard-head h2 {
+      margin: 0 0 5px;
+      font-family: var(--serif);
+      font-size: 27px;
+      font-weight: 500;
+    }
+
+    .dashboard-head p { margin: 0; color: #d3dde4; font-size: 12px; }
+
+    select {
+      min-width: 190px;
+      padding: 11px 37px 11px 13px;
+      color: var(--ink);
+      background: var(--paper-light);
+      border: 0;
+      border-radius: 6px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .mineral-tabs {
+      padding: 14px 19px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--rule);
+      scrollbar-width: thin;
+    }
+
+    .tab {
+      padding: 9px 13px;
+      white-space: nowrap;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-family: var(--serif);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab:hover { border-color: var(--rule); }
+    .tab.active { color: var(--white); background: var(--ink); }
+
+    .dashboard-body {
+      padding: 34px;
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 42px;
+    }
+
+    .mineral-title {
+      margin: 0 0 5px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 49px;
+      font-weight: 500;
+      letter-spacing: -.04em;
+    }
+
+    .mineral-use {
+      margin: 0 0 25px;
+      color: var(--orange);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .075em;
+      text-transform: uppercase;
+    }
+
+    .verdict {
+      margin: 0 0 26px;
+      color: #18374d;
+      font-family: var(--serif);
+      font-size: 21px;
+      line-height: 1.5;
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .share-card {
+      min-height: 238px;
+      padding: 16px;
+      background: rgba(233,224,209,.48);
+      border: 1px solid rgba(211,196,174,.8);
+      border-radius: 8px;
+    }
+
+    .share-card > small {
+      display: block;
+      margin-bottom: 14px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .105em;
+      text-transform: uppercase;
+    }
+
+    .share-card-head {
+      min-height: 27px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .share-card-head small {
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .105em;
+      text-transform: uppercase;
+    }
+
+    .year-toggle {
+      padding: 2px;
+      display: inline-flex;
+      gap: 2px;
+      background: rgba(8,47,85,.08);
+      border: 1px solid rgba(8,47,85,.12);
+      border-radius: 999px;
+    }
+
+    .year-button {
+      min-width: 42px;
+      padding: 4px 8px;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .year-button.active {
+      color: var(--white);
+      background: var(--ink);
+    }
+
+    .donut-wrap {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .donut {
+      width: 92px;
+      height: 92px;
+      position: relative;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(8,47,85,.09);
+    }
+
+    .donut::after {
+      content: "";
+      position: absolute;
+      inset: 24px;
+      border-radius: 50%;
+      background: #f5efe5;
+      box-shadow: 0 0 0 1px rgba(211,196,174,.7);
+    }
+
+    .legend {
+      display: grid;
+      gap: 5px;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 8px minmax(0,1fr) 28px;
+      gap: 6px;
+      align-items: center;
+      color: var(--ink-soft);
+      font-size: 10px;
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .legend-row b {
+      overflow: hidden;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .legend-row span:last-child {
+      color: var(--ink);
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .data-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-family: var(--serif);
+      font-size: 10px;
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    .trend-card {
+      margin-top: 10px;
+      padding: 17px 18px;
+      background: rgba(255,253,248,.6);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+    }
+
+    .trend-card small {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--orange);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .105em;
+      text-transform: uppercase;
+    }
+
+    .trend-card strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .trend-card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-family: var(--serif);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .risk-panel h3 {
+      margin: 0 0 20px;
+      color: var(--ink);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .risk-row {
+      display: grid;
+      grid-template-columns: 135px 1fr 38px;
+      gap: 12px;
+      align-items: center;
+      margin: 16px 0;
+    }
+
+    .risk-label { color: var(--ink-soft); font-family: var(--serif); font-size: 14px; }
+    .track { height: 9px; overflow: hidden; background: rgba(8,47,85,.1); border-radius: 999px; }
+    .fill { height: 100%; border-radius: inherit; transition: width .45s ease, background .45s ease; }
+    .score { color: var(--ink); font-size: 11px; font-weight: 800; text-align: right; }
+
+    .callout {
+      margin-top: 28px;
+      padding: 19px 20px;
+      color: var(--ink);
+      background: rgba(198,138,22,.1);
+      border-left: 4px solid var(--ochre);
+      border-radius: 0 7px 7px 0;
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .water-section {
+      margin: 18px 0 48px;
+      padding: 32px;
+      overflow: hidden;
+      background: rgba(255,253,248,.78);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(9px);
+    }
+
+    .water-head {
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 34px;
+    }
+
+    .water-eyebrow {
+      margin: 0 0 7px;
+      color: var(--orange);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .water-head h2 {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -.025em;
+    }
+
+    .water-head p {
+      max-width: 510px;
+      margin: 0;
+      color: var(--ink-soft);
+      font-family: var(--serif);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .water-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(290px, .55fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .water-map-card,
+    .water-side-card {
+      background: rgba(244,239,229,.7);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+    }
+
+    .water-map-card {
+      position: relative;
+      min-height: 564px;
+      overflow: hidden;
+    }
+
+    .water-controls {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    .map-filter-group {
+      padding: 5px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      max-width: 100%;
+      background: rgba(255,253,248,.78);
+      border: 1px solid rgba(211,196,174,.88);
+      border-radius: 999px;
+      pointer-events: auto;
+      scrollbar-width: none;
+    }
+
+    .map-filter-group::-webkit-scrollbar { display: none; }
+
+    .map-filter {
+      padding: 7px 10px;
+      white-space: nowrap;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .055em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .map-filter.active {
+      color: var(--white);
+      background: var(--ink);
+    }
+
+    .water-mini-legend {
+      min-width: 192px;
+      padding: 10px 12px;
+      color: var(--ink-soft);
+      background: rgba(255,253,248,.78);
+      border: 1px solid rgba(211,196,174,.88);
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .055em;
+      text-transform: uppercase;
+      pointer-events: auto;
+    }
+
+    .stress-ramp {
+      margin-top: 7px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+    }
+
+    .stress-ramp span {
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    .stress-ramp span:nth-child(1) { background: var(--olive); }
+    .stress-ramp span:nth-child(2) { background: #9aa45f; }
+    .stress-ramp span:nth-child(3) { background: var(--ochre); }
+    .stress-ramp span:nth-child(4) { background: var(--orange); }
+    .stress-ramp span:nth-child(5) { background: var(--red); }
+
+    .water-map {
+      width: 100%;
+      height: 100%;
+      min-height: 564px;
+      display: block;
+    }
+
+    .map-grid line {
+      stroke: rgba(8,47,85,.08);
+      stroke-width: 1;
+    }
+
+    .map-land {
+      fill: rgba(255,253,248,.58);
+      stroke: rgba(8,47,85,.13);
+      stroke-width: 1.1;
+    }
+
+    .map-water-halo {
+      opacity: .88;
+      filter: blur(1px);
+    }
+
+    .map-label {
+      fill: rgba(8,47,85,.48);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .water-marker {
+      cursor: pointer;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .water-marker .marker-ring {
+      fill: rgba(255,253,248,.82);
+      stroke: rgba(8,47,85,.38);
+      stroke-width: 1.3;
+    }
+
+    .water-marker .marker-core {
+      stroke: rgba(255,253,248,.95);
+      stroke-width: 2.4;
+    }
+
+    .water-marker[data-bloc="Non-EU"] .marker-ring {
+      stroke-dasharray: 3 3;
+    }
+
+    .water-marker:hover,
+    .water-marker.active {
+      opacity: 1;
+    }
+
+    .water-marker.active .marker-ring {
+      stroke: var(--ink);
+      stroke-width: 2.5;
+    }
+
+    .water-marker.dimmed {
+      opacity: .15;
+      pointer-events: none;
+    }
+
+    .water-note {
+      position: absolute;
+      left: 19px;
+      right: 19px;
+      bottom: 16px;
+      z-index: 2;
+      margin: 0;
+      color: var(--muted);
+      font-family: var(--serif);
+      font-size: 10px;
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    .water-side-card {
+      padding: 20px;
+      display: grid;
+      gap: 15px;
+    }
+
+    .embedded-map-section {
+      padding: 22px;
+    }
+
+    .water-iframe-card {
+      overflow: hidden;
+      background: #16263b;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .water-map-frame {
+      width: 100%;
+      height: min(78vw, 880px);
+      min-height: 760px;
+      display: block;
+      background: #16263b;
+      border: 0;
+    }
+
+    .water-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .water-stat {
+      padding: 13px 12px;
+      background: rgba(255,253,248,.62);
+      border: 1px solid rgba(211,196,174,.82);
+      border-radius: 9px;
+    }
+
+    .water-stat strong {
+      display: block;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 27px;
+      font-weight: 500;
+      letter-spacing: -.04em;
+      line-height: .95;
+    }
+
+    .water-stat span {
+      display: block;
+      margin-top: 7px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .07em;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+
+    .water-detail {
+      padding: 16px;
+      background: rgba(255,253,248,.62);
+      border-left: 3px solid var(--orange);
+      border-radius: 0 9px 9px 0;
+    }
+
+    .water-detail small,
+    .stress-list small {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--orange);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .105em;
+      text-transform: uppercase;
+    }
+
+    .water-detail h3 {
+      margin: 0 0 4px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 600;
+    }
+
+    .water-detail p {
+      margin: 0;
+      color: #29475b;
+      font-family: var(--serif);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .water-chips {
+      margin-top: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .water-chip {
+      padding: 5px 7px;
+      color: var(--ink);
+      background: rgba(8,47,85,.06);
+      border: 1px solid rgba(8,47,85,.1);
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+
+    .stress-list {
+      padding-top: 2px;
+    }
+
+    .stress-list ul {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .stress-list li {
+      padding: 9px 0 9px 13px;
+      border-top: 1px solid rgba(8,47,85,.11);
+      color: #29475b;
+      font-family: var(--serif);
+      font-size: 11.5px;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .stress-list li::before {
+      content: "";
+      position: absolute;
+      top: 15px;
+      left: 0;
+      width: 5px;
+      height: 5px;
+      background: var(--red);
+      border-radius: 50%;
+    }
+
+    .stress-list b {
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+
+    .water-layout {
+      grid-template-columns: minmax(285px, .52fr) minmax(0, 1.48fr);
+      align-items: stretch;
+    }
+
+    .water-map-card {
+      min-height: 640px;
+      background:
+        radial-gradient(circle at 17% 88%, rgba(232,111,29,.1), transparent 28%),
+        radial-gradient(circle at 74% 22%, rgba(198,138,22,.12), transparent 32%),
+        rgba(244,239,229,.7);
+    }
+
+    .water-map {
+      min-height: 640px;
+    }
+
+    .water-side-card {
+      align-content: start;
+    }
+
+    .water-insights {
+      padding: 16px;
+      background: rgba(255,253,248,.62);
+      border: 1px solid rgba(211,196,174,.82);
+      border-radius: 9px;
+    }
+
+    .water-insights ul {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 9px;
+      list-style: none;
+    }
+
+    .water-insights li {
+      position: relative;
+      padding-left: 14px;
+      color: #29475b;
+      font-family: var(--serif);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .water-insights li::before {
+      content: "";
+      position: absolute;
+      top: .57em;
+      left: 0;
+      width: 5px;
+      height: 5px;
+      background: var(--ochre);
+      border-radius: 50%;
+    }
+
+    .water-insights strong {
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+
+    .water-distribution {
+      padding: 16px;
+      background: rgba(255,253,248,.62);
+      border: 1px solid rgba(211,196,174,.82);
+      border-radius: 9px;
+    }
+
+    .water-distribution div {
+      display: grid;
+      grid-template-columns: 24px 1fr 28px;
+      gap: 8px;
+      align-items: center;
+      padding: 5px 0;
+      color: #29475b;
+      font-family: var(--serif);
+      font-size: 11.5px;
+    }
+
+    .water-distribution b {
+      font-weight: 500;
+    }
+
+    .water-distribution strong {
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .score-dot {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      border-radius: 50%;
+      font-family: var(--sans);
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .score-1 { background: var(--olive); }
+    .score-2 { background: #8c9851; }
+    .score-3 { background: var(--ochre); }
+    .score-4 { background: var(--orange); }
+    .score-5 { background: var(--red); }
+
+    .drought-ramp {
+      margin-top: 7px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .drought-ramp span {
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    .drought-ramp span:nth-child(1) { background: #f1dc82; }
+    .drought-ramp span:nth-child(2) { background: #d49a45; }
+    .drought-ramp span:nth-child(3) { background: #a94b3d; }
+
+    .map-drought {
+      mix-blend-mode: multiply;
+      opacity: .62;
+    }
+
+    .map-drought.moderate { fill: #f1dc82; }
+    .map-drought.severe { fill: #d49a45; }
+    .map-drought.extreme { fill: #a94b3d; opacity: .55; }
+
+    .map-coastline {
+      fill: rgba(255,253,248,.46);
+      stroke: rgba(8,47,85,.15);
+      stroke-width: 1.15;
+    }
+
+    .map-country-line {
+      fill: none;
+      stroke: rgba(8,47,85,.12);
+      stroke-width: .9;
+      stroke-dasharray: 1.5 4;
+    }
+
+    .water-marker .marker-core {
+      stroke-width: 2;
+    }
+
+    .water-marker .marker-label {
+      fill: var(--white);
+      font-family: var(--sans);
+      font-size: 9.8px;
+      font-weight: 900;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .water-marker.active .marker-core {
+      stroke: var(--ink);
+      stroke-width: 3;
+    }
+
+    .water-popup {
+      position: absolute;
+      z-index: 4;
+      width: min(245px, calc(100% - 34px));
+      padding: 13px 14px;
+      color: #29475b;
+      background: rgba(255,253,248,.94);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--orange);
+      border-radius: 0 10px 10px 0;
+      box-shadow: 0 16px 36px rgba(8,47,85,.12);
+      transform: translate(12px, -54%);
+    }
+
+    .water-popup small {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--orange);
+      font-size: 8.5px;
+      font-weight: 850;
+      letter-spacing: .105em;
+      text-transform: uppercase;
+    }
+
+    .water-popup h3 {
+      margin: 0 0 6px;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .water-popup p {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 11.2px;
+      line-height: 1.42;
+    }
+
+    .water-popup b {
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 8.6px;
+      font-weight: 900;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+
+    .esg-section {
+      margin: 18px 0 48px;
+      padding: 32px;
+      background: rgba(255,253,248,.78);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(9px);
+    }
+
+    .esg-head {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 32px;
+    }
+
+    .esg-eyebrow {
+      margin: 0 0 7px;
+      color: var(--orange);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .esg-head h2 {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -.025em;
+    }
+
+    .esg-head p {
+      max-width: 470px;
+      margin: 0;
+      color: var(--ink-soft);
+      font-family: var(--serif);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .esg-tabs-wrap {
+      margin: 0 -2px 18px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(8,47,85,.22) transparent;
+    }
+
+    .esg-tabs {
+      min-width: 805px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(105px, 1fr));
+      gap: 5px;
+      background: rgba(244,239,229,.72);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+    }
+
+    .esg-tab {
+      min-height: 42px;
+      padding: 9px 8px;
+      color: var(--ink-soft);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .045em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .esg-tab:hover {
+      color: var(--ink);
+      background: rgba(255,253,248,.68);
+    }
+
+    .esg-tab.active {
+      color: var(--white);
+      background: var(--ink);
+      border-color: var(--ink);
+      box-shadow: 0 5px 16px rgba(8,47,85,.14);
+    }
+
+    .esg-profile-head {
+      margin-bottom: 14px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      background: rgba(255,253,248,.58);
+      border-left: 3px solid var(--orange);
+    }
+
+    .esg-profile-head h3 {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 600;
+    }
+
+    .esg-profile-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .045em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .esg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .esg-card {
+      min-height: 430px;
+      padding: 22px;
+      background: rgba(244,239,229,.7);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+    }
+
+    .esg-card-top {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      gap: 11px;
+      align-items: center;
+    }
+
+    .esg-letter {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      background: var(--ink);
+      border-radius: 50%;
+      font-family: var(--serif);
+      font-size: 21px;
+    }
+
+    .esg-card h3 {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 600;
+    }
+
+    .esg-level {
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 850;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    .level-moderate { color: #72520f; background: rgba(198,138,22,.17); }
+    .level-high { color: #8b3c0e; background: rgba(232,111,29,.16); }
+    .level-very-high { color: #782d25; background: rgba(169,75,61,.17); }
+
+    .exposure-scale {
+      margin: 20px 0 17px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .exposure-scale span {
+      height: 5px;
+      background: rgba(8,47,85,.1);
+      border-radius: 999px;
+    }
+
+    .exposure-scale span.on:nth-child(1) { background: var(--olive); }
+    .exposure-scale span.on:nth-child(2) { background: var(--ochre); }
+    .exposure-scale span.on:nth-child(3) { background: var(--orange); }
+    .exposure-scale span.on:nth-child(4) { background: var(--red); }
+
+    .esg-bullets {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 11px;
+    }
+
+    .esg-bullets li {
+      position: relative;
+      margin: 0;
+      padding: 0 0 0 15px;
+      color: #29475b;
+      font-family: var(--serif);
+      font-size: 12px;
+      line-height: 1.48;
+    }
+
+    .esg-bullets li::before {
+      content: "";
+      position: absolute;
+      top: .58em;
+      left: 0;
+      width: 5px;
+      height: 5px;
+      background: var(--orange);
+      border-radius: 50%;
+    }
+
+    .esg-bullets li:first-child {
+      padding: 11px 12px 11px 27px;
+      color: var(--ink);
+      background: rgba(255,253,248,.72);
+      border: 1px solid rgba(8,47,85,.1);
+      border-radius: 7px;
+      font-size: 12.5px;
+    }
+
+    .esg-bullets li:first-child::before {
+      top: 17px;
+      left: 12px;
+      background: var(--red);
+    }
+
+    .esg-bullets strong {
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .esg-sources {
+      margin-top: 17px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(8,47,85,.12);
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.45;
+    }
+
+    .esg-sources a {
+      color: var(--ink);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .esg-sources a:hover {
+      color: var(--orange);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .esg-watchlist {
+      margin-top: 14px;
+      padding: 22px;
+      background: rgba(8,47,85,.035);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+    }
+
+    .esg-watchlist-head {
+      margin-bottom: 15px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .esg-watchlist h3 {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .esg-watchlist-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .055em;
+      text-transform: uppercase;
+    }
+
+    .esg-watchlist ul {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px 18px;
+      list-style: none;
+    }
+
+    .esg-watchlist li {
+      position: relative;
+      padding: 0 0 0 14px;
+      color: #29475b;
+      font-family: var(--serif);
+      font-size: 11.5px;
+      line-height: 1.48;
+    }
+
+    .esg-watchlist li::before {
+      content: "";
+      position: absolute;
+      top: .58em;
+      left: 0;
+      width: 5px;
+      height: 5px;
+      background: var(--teal);
+      border-radius: 50%;
+    }
+
+    .esg-watchlist strong {
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+
+    .esg-watchlist .esg-sources {
+      margin-top: 16px;
+    }
+
+    .esg-source-note {
+      margin: 18px 0 0;
+      padding: 15px 17px;
+      color: var(--muted);
+      background: rgba(255,253,248,.58);
+      border-left: 2px solid var(--ochre);
+      font-family: var(--serif);
+      font-size: 10px;
+      font-style: italic;
+      line-height: 1.55;
+      line-height: 1.45;
+    }
+
+    footer {
+      padding: 31px 0 42px;
+      border-top: 1px solid var(--ink);
+      color: var(--ink-soft);
+      font-family: var(--serif);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    footer p { max-width: 930px; }
+    footer a { color: var(--ink); font-weight: 700; }
+
+    @media (max-width: 860px) {
+      .hero, .dashboard-body, .water-layout { grid-template-columns: 1fr; }
+      .hero { padding-top: 55px; gap: 28px; }
+      .pulse { grid-template-columns: 1fr 1fr; }
+      .esg-grid { grid-template-columns: 1fr; }
+      .esg-card { min-height: 0; }
+      .esg-watchlist ul { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 22px, 1180px); }
+      header { height: 108px; align-items: center; }
+      .edition-title { font-size: 8px; }
+      .edition { width: 174px; }
+      .credit-row { grid-template-columns: 22px minmax(0,1fr); gap: 6px; font-size: 10px; }
+      .person-icon { transform: scale(.82); transform-origin: left center; }
+      .linkedin-icon { width: 19px; height: 19px; font-size: 13px; }
+      .hero { padding: 46px 0 35px; }
+      h1 { font-size: 55px; }
+      .dek { font-size: 19px; }
+      .pulse, .share-grid { grid-template-columns: 1fr; }
+      .metric { min-height: 130px; }
+      .dashboard-head { align-items: flex-start; flex-direction: column; }
+      select { width: 100%; }
+      .dashboard-body { padding: 25px 19px; }
+      .mineral-title { font-size: 42px; }
+      .risk-row { grid-template-columns: 105px 1fr 32px; gap: 8px; }
+      .water-section { padding: 25px 19px; }
+      .embedded-map-section { padding: 16px; }
+      .water-map-frame { min-height: 690px; }
+      .water-head { display: block; }
+      .water-head p { margin-top: 12px; }
+      .water-map-card { min-height: 620px; }
+      .water-map { min-height: 620px; }
+      .water-controls { align-items: flex-start; flex-direction: column; }
+      .water-mini-legend { min-width: 0; width: 100%; }
+      .water-stat-grid { grid-template-columns: 1fr; }
+      .esg-section { padding: 25px 19px; }
+      .esg-head { display: block; }
+      .esg-head p { margin-top: 12px; }
+      .esg-profile-head { display: block; }
+      .esg-profile-head p { margin-top: 6px; text-align: left; }
+      .esg-watchlist-head { display: block; }
+      .esg-watchlist-head p { margin-top: 5px; }
+      .esg-card-top { grid-template-columns: 36px 1fr auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">Energy Transition</div>
+      <div class="edition">
+        <span class="edition-title">Interactive dashboard</span>
+        <div class="author-credit">
+          <div class="credit-row">
+            <span class="person-icon" aria-hidden="true"></span>
+            <span>Yen Nguyen</span>
+          </div>
+          <a class="credit-row" href="https://www.linkedin.com/in/nnyen" target="_blank" rel="noreferrer" aria-label="Yen Nguyen on LinkedIn">
+            <span class="linkedin-icon" aria-hidden="true">in</span>
+            <span>www.linkedin.com/in/nnyen</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h1>Critical minerals dashboard</h1>
+        </div>
+        <p class="dek">A mineral-by-mineral lens on supply concentration, processing chokepoints, ESG exposure and water stress across the energy-transition value chain.</p>
+      </section>
+
+      <section class="pulse" aria-label="Critical minerals market pulse">
+        <article class="metric"><strong>+30%</strong><span>Lithium demand growth in 2024</span></article>
+        <article class="metric"><strong>86%</strong><span>Average share of the top three refining nations across key energy minerals in 2024</span></article>
+        <article class="metric"><strong>19/20</strong><span>Strategic minerals for which China is the dominant refiner</span></article>
+        <article class="metric"><strong>-30%</strong><span>Potential copper supply shortfall by 2035 from the current project pipeline</span></article>
+        <article class="metric"><strong>98%</strong><span>EU rare-earth import dependency on China, highlighting today’s strategic chokepoint</span></article>
+      </section>
+
+      <section class="dashboard" aria-labelledby="lens-title">
+        <div class="dashboard-head">
+          <div>
+            <h2 id="lens-title">Mineral profile</h2>
+            <p>Supply concentration, market outlook and the bottleneck that matters.</p>
+          </div>
+          <select id="mineral-select" aria-label="Select a mineral"></select>
+        </div>
+        <nav class="mineral-tabs" id="mineral-tabs" aria-label="Mineral tabs"></nav>
+        <div class="dashboard-body">
+          <section aria-live="polite">
+            <h2 class="mineral-title" id="mineral-name"></h2>
+            <p class="mineral-use" id="mineral-use"></p>
+            <p class="verdict" id="mineral-verdict"></p>
+            <div class="share-grid">
+              <div class="share-card">
+                <div class="share-card-head">
+                  <small>Mining share · major countries</small>
+                  <div class="year-toggle" aria-label="Mining data year">
+                    <button class="year-button" id="mining-year-2024" type="button" aria-pressed="false">2024</button>
+                    <button class="year-button active" id="mining-year-2025" type="button" aria-pressed="true">2025e</button>
+                  </div>
+                </div>
+                <div class="donut-wrap">
+                  <div class="donut" id="mining-donut" role="img"></div>
+                  <div class="legend" id="mining-legend"></div>
+                </div>
+                <p class="data-note" id="mining-data-note">Rounded 2025 USGS estimates.</p>
+              </div>
+              <div class="share-card">
+                <small>Processing share · major countries</small>
+                <div class="donut-wrap">
+                  <div class="donut" id="processing-donut" role="img"></div>
+                  <div class="legend" id="processing-legend"></div>
+                </div>
+                <p class="data-note">Rounded 2024 refining/processing estimates.</p>
+              </div>
+            </div>
+            <div class="trend-card">
+              <small>Current trend → 2035 signal</small>
+              <strong id="outlook"></strong>
+              <p id="trend"></p>
+            </div>
+          </section>
+          <section class="risk-panel">
+            <h3>Editorial risk profile - 0 low / 100 high</h3>
+            <div id="risk-bars"></div>
+            <div class="callout" id="mineral-callout"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="water-section embedded-map-section" aria-label="EU critical minerals water stress map">
+        <div class="water-iframe-card">
+          <iframe class="water-map-frame" title="EU Critical Minerals Water Stress Map" src="water-stress-map-claude.html"></iframe>
+        </div>
+      </section>
+
+      <section class="esg-section" aria-labelledby="esg-title">
+        <div class="esg-head">
+          <div>
+            <h2 id="esg-title">ESG risks profile</h2>
+          </div>
+          <p>Choose a mineral to examine the overall exposure, the critical locations and people affected, and the constraints that make each risk difficult to resolve.</p>
+        </div>
+        <div class="esg-tabs-wrap">
+          <nav class="esg-tabs" id="esg-tabs" aria-label="ESG mineral profiles"></nav>
+        </div>
+        <div class="esg-profile-head">
+          <h3 id="esg-mineral-name"></h3>
+          <p id="esg-critical-locations"></p>
+        </div>
+        <div class="esg-grid" id="esg-grid"></div>
+        <div class="esg-watchlist" id="esg-watchlist"></div>
+        <p class="esg-source-note"><strong>Scope note:</strong> These profiles describe recurring global characteristics and documented hotspots across key critical-mineral supply chains, synthesised from sources including the IEA, IRENA, OECD, GRI, TNFD, IRMA and the other references cited here. They are not ratings of every operation. Carbon-intensity levels are qualitative screening labels, not standardised lifecycle values. The ESG and emissions profile of an individual producer, miner, refiner or processor can differ materially according to its business model; mining and processing locations; ore type and production route; technologies and energy mix; water and biodiversity context; labour, community and Indigenous-rights practices; ownership and governance; and the quality of its management systems, assurance, remediation and disclosure. Site- and entity-level due diligence therefore remains necessary. “Allegations” are documented claims recorded by the Transition Minerals Tracker and do not by themselves establish legal liability.</p>
+      </section>
+
+    </main>
+
+    <footer>
+      <p><strong>Sources and method.</strong> Mining shares use USGS <a href="https://pubs.usgs.gov/periodicals/mcs2026/mcs2026.pdf" target="_blank" rel="noreferrer">Mineral Commodity Summaries 2026</a>; processing shares are 2024 editorial estimates informed by the IEA's <a href="https://www.iea.org/reports/global-critical-minerals-outlook-2025" target="_blank" rel="noreferrer">Global Critical Minerals Outlook 2025</a>. The rare-earth dependency figure is drawn from European Commission <a href="https://single-market-economy.ec.europa.eu/sectors/raw-materials/areas-specific-interest/critical-raw-materials/critical-raw-materials-act_en" target="_blank" rel="noreferrer">Critical Raw Materials Act</a> context. The water-stress map uses project entries transcribed in the user workbook from the <a href="https://felt.com/map/x4rUTr69CRYSWXiuCnCtU8D" target="_blank" rel="noreferrer">Watershed Investigations Water Security Atlas</a> Felt layer, cross-read with the <a href="https://single-market-economy.ec.europa.eu/sectors/raw-materials/areas-specific-interest/critical-raw-materials/strategic-projects-under-crma_en" target="_blank" rel="noreferrer">EU Critical Raw Materials Act strategic-project list</a>, <a href="https://grace.jpl.nasa.gov/" target="_blank" rel="noreferrer">NASA GRACE satellite water data</a>, EU drought data and the Guardian's <a href="https://www.theguardian.com/environment/2026/jun/20/europe-backs-critical-minerals-mines-water-stressed-regions" target="_blank" rel="noreferrer">June 2026 investigation</a>. ESG sources include the IEA's <a href="https://www.iea.org/reports/sustainable-and-responsible-critical-mineral-supply-chains" target="_blank" rel="noreferrer">responsible supply-chain report</a>, the <a href="https://www.business-humanrights.org/en/from-us/briefings/transition-minerals-tracker-2025-global-analysis/" target="_blank" rel="noreferrer">BHRRC Transition Minerals Tracker 2025</a>, <a href="https://www.irena.org/Publications/2023/Jul/Geopolitics-of-the-Energy-Transition-Critical-Materials" target="_blank" rel="noreferrer">IRENA</a>, the <a href="https://www.oecd.org/en/publications/handbook-on-environmental-due-diligence-in-mineral-supply-chains_cef843bf-en.html" target="_blank" rel="noreferrer">OECD</a> and <a href="https://www.globalwitness.org/en/campaigns/natural-resource-governance/myanmars-poisoned-mountains/" target="_blank" rel="noreferrer">Global Witness</a>. Cross-cutting risk checks are informed by <a href="https://www.globalreporting.org/standards/standards-development/sector-standard-project-for-mining/" target="_blank" rel="noreferrer">GRI 14</a>, <a href="https://tnfd.global/publication/additional-sector-guidance-metals-and-mining/" target="_blank" rel="noreferrer">TNFD</a>, <a href="https://responsiblemining.net/what-we-do/standard/" target="_blank" rel="noreferrer">IRMA</a>, the <a href="https://www.unep.org/resources/report/global-industry-standard-tailings-management" target="_blank" rel="noreferrer">Global Tailings Standard</a> and <a href="https://mining2030.org/" target="_blank" rel="noreferrer">Mining 2030</a>. Exposure levels are analytical inferences, not third-party ratings or investment recommendations.</p>
+    </footer>
+  </div>
+
+  <script>
+    const minerals = [
+      {name:"Copper",use:"Grids - motors - buildings - electrification",verdict:"Copper's problem is physical scale: huge volumes, declining ore grades and a project pipeline that moves too slowly.",outlook:"Potential 30% supply shortfall",trend:"The DR Congo and Zambia gained share in 2025 while Chile remained the largest producer. New smelting capacity is moving closer to emerging mines, but mine development lead times remain the binding constraint.",callout:"Copper behaves least like a fashionable battery metal and most like the transition's structural bottleneck.",mining:{"2024":[["Chile",24],["DR Congo",13],["Peru",12],["China",8],["Russia",4],["Other",39]],"2025":[["Chile",23],["DR Congo",14],["Peru",12],["China",8],["Russia",6],["Other",37]]},processing:[["China",44],["DR Congo",9],["Chile",7],["Japan",6],["Russia",4],["Other",30]],risks:{"Supply gap":92,"Mine concentration":60,"Refining concentration":68,"Substitution limits":72,"Project lead time":95}},
+      {name:"Lithium",use:"EV batteries - stationary storage",verdict:"Lithium can scale faster than copper, but demand growth is so steep that today's surplus can become tomorrow's deficit.",outlook:"Deficit expected in the 2030s",trend:"Zimbabwe's estimated mine output rose from about 20,000 tonnes of lithium content in 2024 to 28,000 tonnes in 2025. Expanding local beneficiation could gradually alter a chain still dominated by Chinese conversion capacity.",callout:"Lithium is not scarce in the crust. The challenge is financing, permitting, conversion capacity and timing.",mining:{"2024":[["Australia",36],["Chile",21],["China",18],["Zimbabwe",9],["Argentina",6],["Other",10]],"2025":[["Australia",32],["China",21],["Chile",19],["Zimbabwe",10],["Argentina",8],["Other",10]]},processing:[["China",67],["Chile",20],["Argentina",9],["Other",4]],risks:{"Supply gap":76,"Mine concentration":58,"Refining concentration":88,"Substitution limits":77,"Project lead time":62}},
+      {name:"Nickel",use:"Batteries - stainless steel",verdict:"Nickel's supply story changed rapidly as Indonesia scaled - but concentration and carbon intensity rose with it.",outlook:"Supply volume is ample; concentration keeps rising",trend:"Indonesia's estimated mine share increased from roughly 62% in 2024 to 67% in 2025. Low prices drove steep production cuts in Australia and the Philippines, reinforcing rather than easing geographic concentration.",callout:"A market can be well supplied and still strategically fragile when growth comes overwhelmingly from one geography.",mining:{"2024":[["Indonesia",62],["Philippines",10],["Russia",6],["Canada",3],["New Caledonia",3],["Other",16]],"2025":[["Indonesia",67],["Philippines",7],["Russia",5],["Canada",4],["New Caledonia",4],["Other",13]]},processing:[["Indonesia",47],["China",25],["Japan",6],["Russia",5],["Canada",4],["Other",13]],risks:{"Supply gap":37,"Mine concentration":88,"Refining concentration":91,"Substitution limits":48,"Project lead time":54}},
+      {name:"Cobalt",use:"Batteries - superalloys",verdict:"Cobalt combines extreme upstream concentration with by-product economics, limiting how directly supply responds to price.",outlook:"Adequate volume, persistent strategic fragility",trend:"The DR Congo remained dominant, but Indonesia's share rose from roughly 12% in 2024 to 14% in 2025 as a by-product of nickel expansion. The DRC's 2025 export restrictions demonstrated how concentrated mine supply can transmit abruptly to the market.",callout:"Chemistry can reduce cobalt intensity, but aerospace and high-performance applications keep the strategic question alive.",mining:{"2024":[["DR Congo",75],["Indonesia",12],["Russia",3],["Australia",2],["Canada",1],["Other",7]],"2025":[["DR Congo",74],["Indonesia",14],["Russia",3],["Madagascar",1],["Australia",1],["Other",7]]},processing:[["China",78],["Finland",6],["Canada",5],["Japan",3],["Other",8]],risks:{"Supply gap":43,"Mine concentration":96,"Refining concentration":94,"Substitution limits":61,"Project lead time":57}},
+      {name:"Graphite",use:"Battery anodes - refractories",verdict:"Graphite is a processing story: natural and synthetic routes differ, but battery-grade anode supply remains highly concentrated.",outlook:"Ore diversifies faster than anode processing",trend:"China's mine share eased from roughly 82% in 2024 to 78% in 2025 as Tanzania more than doubled production and Brazil and Mozambique expanded. Anode-material processing, however, remains overwhelmingly concentrated in China.",callout:"Finding graphite is not the same as producing qualified, battery-grade active anode material.",mining:{"2024":[["China",82],["Madagascar",5],["Brazil",4],["Mozambique",3],["Tanzania",2],["Other",4]],"2025":[["China",78],["Madagascar",4],["Tanzania",4],["Brazil",4],["Mozambique",3],["Other",7]]},processing:[["China",97],["Japan",1],["Korea",1],["Other",1]],risks:{"Supply gap":45,"Mine concentration":81,"Refining concentration":98,"Substitution limits":85,"Project lead time":55}},
+      {name:"Rare earths",use:"Permanent magnets - wind - EV motors",verdict:"The rare-earth vulnerability sits in separation and magnet manufacturing, where technical know-how matters as much as ore.",outlook:"Mine supply broadens; separation remains the chokepoint",trend:"China's estimated mine share declined slightly from about 71% in 2024 to 69% in 2025 as US output increased. Yet China's 2025 export controls showed that separation and magnet capacity—not mine tonnage alone—remain the decisive vulnerability.",callout:"The relevant unit is not 'rare earths' but a chain from specific oxides to high-performance permanent magnets.",mining:{"2024":[["China",71],["United States",12],["Australia",8],["Burma",7],["Other",2]],"2025":[["China",69],["United States",13],["Australia",7],["Burma",6],["Thailand",1],["Other",4]]},processing:[["China",91],["Malaysia",5],["Estonia",1],["Other",3]],risks:{"Supply gap":49,"Mine concentration":76,"Refining concentration":99,"Substitution limits":89,"Project lead time":65}},
+      {name:"Manganese",use:"Steel - emerging batteries",verdict:"Abundant ore can conceal a chokepoint: high-purity manganese sulphate is a specialised, highly concentrated product.",outlook:"Only about 55% of 2035 battery-grade demand covered",trend:"South Africa and Gabon remained the two largest ore suppliers in 2025, while Ghana's estimated share rose from about 7% to 10%. Australia's Groote Eylandt operation resumed, but battery-grade conversion remains centred in China.",callout:"The bottleneck can appear only after the mineral changes specification. Tonnes of ore are not tonnes of battery material.",mining:{"2024":[["South Africa",40],["Gabon",25],["Australia",9],["Ghana",7],["India",4],["Other",15]],"2025":[["South Africa",38],["Gabon",25],["Ghana",10],["Australia",8],["Brazil",4],["Other",15]]},processing:[["China",95],["South Africa",2],["Europe",1],["Other",2]],risks:{"Supply gap":86,"Mine concentration":55,"Refining concentration":99,"Substitution limits":68,"Project lead time":48}}
+    ];
+
+    const waterProjects = [
+      {"no":1,"name":"Ageli","country":"France","bloc":"EU","stress":1,"pollution":5,"trend":"Drying","protectedArea":"Within 1km","lat":48.9,"lon":7.94,"type":"Integrated: Extracti…","promoter":"Eramet","material":"Lithium (battery grade)"},
+      {"no":2,"name":"Aguablanca Project","country":"Spain","bloc":"EU","stress":5,"pollution":5,"trend":"Drying","protectedArea":"Within 1km","lat":37.96,"lon":-6.19,"type":"Extraction","promoter":"RIO NARCEA REC…","material":"Cobalt, Platinum Group Metals, Nickel (battery grade), Copper"},
+      {"no":3,"name":"Barroso Lithium Pro…","country":"Portugal","bloc":"EU","stress":3,"pollution":4,"trend":"Stable","protectedArea":"No","lat":41.62,"lon":-7.78,"type":"Extraction","promoter":"Savannah Lithium …","material":"Lithium (battery grade)"},
+      {"no":4,"name":"Barroso Lithium Pro…","country":"Portugal","bloc":"EU","stress":3,"pollution":4,"trend":"Stable","protectedArea":"No","lat":41.61,"lon":-7.78,"type":"Extraction","promoter":"Savannah Lithium …","material":"Lithium (battery grade)"},
+      {"no":5,"name":"Barroso Lithium Pro…","country":"Portugal","bloc":"EU","stress":3,"pollution":4,"trend":"Stable","protectedArea":"No","lat":41.63,"lon":-7.81,"type":"Extraction","promoter":"Savannah Lithium …","material":"Lithium (battery grade)"},
+      {"no":6,"name":"Barroso Lithium Pro…","country":"Portugal","bloc":"EU","stress":3,"pollution":4,"trend":"Stable","protectedArea":"No","lat":41.63,"lon":-7.8,"type":"Extraction","promoter":"Savannah Lithium …","material":"Lithium (battery grade)"},
+      {"no":7,"name":"Chvaletice Mangan…","country":"Czechia","bloc":"EU","stress":2,"pollution":5,"trend":"Drying","protectedArea":"No","lat":50.02,"lon":15.44,"type":"Integrated: Extracti…","promoter":"Euro Manganese Inc","material":"Manganese (battery grade)"},
+      {"no":8,"name":"Cínovec lithium pro…","country":"Czechia","bloc":"EU","stress":2,"pollution":5,"trend":"Drying","protectedArea":"Within 1km","lat":50.73,"lon":13.77,"type":"Integrated: Extracti…","promoter":"Geomet s.r.o.","material":"Lithium (battery grade)"},
+      {"no":9,"name":"Emili","country":"France","bloc":"EU","stress":3,"pollution":4,"trend":"Drying","protectedArea":"Within 1km","lat":46.18,"lon":2.95,"type":"Integrated: Extracti…","promoter":"IMERYS Ceramics …","material":"Lithium (battery grade)"},
+      {"no":10,"name":"Keliber Lithium Proj…","country":"Finland","bloc":"EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"Within 1km","lat":63.62,"lon":24.14,"type":"Integrated: Extracti…","promoter":"KELIBER TECHNO…","material":"Lithium (battery grade)"},
+      {"no":11,"name":"Keliber Lithium Proj…","country":"Finland","bloc":"EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"Within 1km","lat":63.56,"lon":23.79,"type":"Integrated: Extracti…","promoter":"KELIBER TECHNO…","material":"Lithium (battery grade)"},
+      {"no":12,"name":"Keliber Lithium Proj…","country":"Finland","bloc":"EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"Within 1km","lat":63.64,"lon":23.85,"type":"Integrated: Extracti…","promoter":"KELIBER TECHNO…","material":"Lithium (battery grade)"},
+      {"no":13,"name":"Keliber Lithium Proj…","country":"Finland","bloc":"EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"Within 1km","lat":63.66,"lon":23.8,"type":"Integrated: Extracti…","promoter":"KELIBER TECHNO…","material":"Lithium (battery grade)"},
+      {"no":14,"name":"Keliber Lithium Proj…","country":"Finland","bloc":"EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"Within 1km","lat":63.67,"lon":24.14,"type":"Integrated: Extracti…","promoter":"KELIBER TECHNO…","material":"Lithium (battery grade)"},
+      {"no":15,"name":"Kolmisoppi","country":"Finland","bloc":"EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"No","lat":64,"lon":28.03,"type":"Extraction","promoter":"Terrafame Ltd","material":"Nickel (battery grade), Cobalt"},
+      {"no":16,"name":"La Parrilla Mine (P6 …","country":"Spain","bloc":"EU","stress":5,"pollution":5,"trend":"Drying","protectedArea":"No","lat":39.08,"lon":-6.09,"type":"Integrated: Extracti…","promoter":"Iberian Resources S…","material":"Tungsten"},
+      {"no":17,"name":"Las Navas","country":"Spain","bloc":"EU","stress":4,"pollution":4,"trend":"Drying","protectedArea":"Within 1km","lat":39.84,"lon":-6.38,"type":"Extraction","promoter":"LITHIUM IBERIA, S…","material":"Lithium (battery grade)"},
+      {"no":18,"name":"Las Navas","country":"Spain","bloc":"EU","stress":4,"pollution":4,"trend":"Drying","protectedArea":"Within 1km","lat":39.85,"lon":-6.38,"type":"Extraction","promoter":"LITHIUM IBERIA, S…","material":"Lithium (battery grade)"},
+      {"no":19,"name":"Las Navas","country":"Spain","bloc":"EU","stress":4,"pollution":4,"trend":"Drying","protectedArea":"Within 1km","lat":39.89,"lon":-6.39,"type":"Extraction","promoter":"LITHIUM IBERIA, S…","material":"Lithium (battery grade)"},
+      {"no":20,"name":"Metlen BAUX-EU, …","country":"Greece","bloc":"EU","stress":null,"pollution":null,"trend":"Unscored","protectedArea":"Unscored","lat":38.63,"lon":22.35,"type":"Integrated: Extracti…","promoter":"Metlen Energy and …","material":"Bauxite/alumina/aluminium, Gallium"},
+      {"no":21,"name":"MINA DOADE PRO…","country":"Spain","bloc":"EU","stress":2,"pollution":3,"trend":"Wetting","protectedArea":"Within 1km","lat":42.46,"lon":-8.33,"type":"Extraction","promoter":"RECURSOS MINER…","material":"Lithium (battery grade)"},
+      {"no":22,"name":"Mining project EL …","country":"Spain","bloc":"EU","stress":4,"pollution":5,"trend":"Drying","protectedArea":"No","lat":38.81,"lon":-4.44,"type":"Extraction","promoter":"ABENÓJAR TUNG…","material":"Tungsten"},
+      {"no":23,"name":"Neves Corvo - 3RD …","country":"Portugal","bloc":"EU","stress":4,"pollution":5,"trend":"Drying","protectedArea":"Inside","lat":37.57,"lon":-7.96,"type":"Integrated: Extracti…","promoter":"SOMINCOR","material":"Copper"},
+      {"no":24,"name":"Polymetallic primar…","country":"Spain","bloc":"EU","stress":5,"pollution":5,"trend":"Drying","protectedArea":"No","lat":37.51,"lon":-6.1,"type":"Integrated: Extracti…","promoter":"Cobre las Cruces S…","material":"Copper"},
+      {"no":25,"name":"ReeMAP Project: M…","country":"Sweden","bloc":"EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"Within 1km","lat":67.2,"lon":20.7,"type":"Integrated: Extracti…","promoter":"LKAB (Luossavaara…","material":"Rare Earth Elements for Magnets"},
+      {"no":26,"name":"Romano Mine","country":"Portugal","bloc":"EU","stress":3,"pollution":4,"trend":"Stable","protectedArea":"No","lat":41.74,"lon":-7.73,"type":"Extraction","promoter":"Lusorecursos Portu…","material":"Lithium (battery grade)"},
+      {"no":27,"name":"Rovina (main deposit)","country":"Romania","bloc":"EU","stress":1,"pollution":5,"trend":"Drying","protectedArea":"No","lat":46.16,"lon":22.92,"type":"Extraction","promoter":"Euro Sun Mining Inc.","material":"Copper"},
+      {"no":28,"name":"Rovina: Colnic","country":"Romania","bloc":"EU","stress":1,"pollution":5,"trend":"Drying","protectedArea":"No","lat":46.14,"lon":22.92,"type":"Extraction","promoter":"Euro Sun Mining Inc.","material":"Copper"},
+      {"no":29,"name":"Rovina: Cireșata","country":"Romania","bloc":"EU","stress":1,"pollution":5,"trend":"Drying","protectedArea":"No","lat":46.1,"lon":22.9,"type":"Extraction","promoter":"Euro Sun Mining Inc.","material":"Copper"},
+      {"no":30,"name":"Sakatti Project","country":"Finland","bloc":"EU","stress":1,"pollution":2,"trend":"Stable","protectedArea":"No","lat":67.44,"lon":26.6,"type":"Integrated: Extracti…","promoter":"Anglo American Se…","material":"Cobalt, Platinum Group Metals, Copper, Nickel (battery grade)"},
+      {"no":31,"name":"SALROM Baia de Fi…","country":"Romania","bloc":"EU","stress":3,"pollution":4,"trend":"Drying","protectedArea":"Inside","lat":45.27,"lon":23.72,"type":"Extraction","promoter":"Societatea Național…","material":"Graphite (battery grade)"},
+      {"no":32,"name":"Talga Natural Grap…","country":"Sweden","bloc":"EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"No","lat":67.71,"lon":21.41,"type":"Extraction","promoter":"Talga AB","material":"Graphite (battery grade)"},
+      {"no":33,"name":"Verde Magnesium","country":"Romania","bloc":"EU","stress":1,"pollution":5,"trend":"Drying","protectedArea":"Inside","lat":46.67,"lon":22.52,"type":"Extraction","promoter":"Verde Magnesium …","material":"Magnesium Metal"},
+      {"no":34,"name":"Zero Carbon Lithium","country":"Germany","bloc":"EU","stress":1,"pollution":5,"trend":"Drying","protectedArea":"Within 1km","lat":49.47,"lon":8.46,"type":"Extraction","promoter":"Vulcan Energie Res…","material":"Lithium (battery grade)"},
+      {"no":35,"name":"Balakhivka Graphit…","country":"Ukraine","bloc":"Non-EU","stress":2,"pollution":5,"trend":"Drying","protectedArea":"Within 1km","lat":48.48,"lon":33.22,"type":"Extraction","promoter":"Pobuzhzhya's Devel…","material":"Graphite (battery grade)"},
+      {"no":36,"name":"Greenland Graphite…","country":"Greenland","bloc":"Non-EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"No","lat":60.3,"lon":-45.11,"type":"Integrated: Extracti…","promoter":"GreenRoc Strategic…","material":"Graphite (battery grade)"},
+      {"no":37,"name":"Greenland Graphite…","country":"Greenland","bloc":"Non-EU","stress":1,"pollution":2,"trend":"Wetting","protectedArea":"No","lat":58.46,"lon":8.76,"type":"Integrated: Extracti…","promoter":"GreenRoc Strategic…","material":"Graphite (battery grade)"},
+      {"no":38,"name":"Integrated Dumont …","country":"Canada","bloc":"Non-EU","stress":2,"pollution":2,"trend":"Stable","protectedArea":"No","lat":48.64,"lon":-78.43,"type":"Extraction","promoter":"Magneto Investmen…","material":"Nickel (battery grade), Cobalt"},
+      {"no":39,"name":"Jadar","country":"Serbia","bloc":"Non-EU","stress":2,"pollution":4,"trend":"Drying","protectedArea":"No","lat":44.51,"lon":19.32,"type":"Extraction","promoter":"Rio Tinto (Local enti…","material":"Lithium (battery grade), Boron (metallurgy grade)"},
+      {"no":40,"name":"Maniry Graphite Mi…","country":"Madagascar","bloc":"Non-EU","stress":2,"pollution":2,"trend":"Drying","protectedArea":"No","lat":-24.51,"lon":44.83,"type":"Extraction","promoter":"Evion Group NL","material":"Graphite (battery grade)"},
+      {"no":41,"name":"Nussir","country":"Norway","bloc":"Non-EU","stress":1,"pollution":1,"trend":"Wetting","protectedArea":"No","lat":70.41,"lon":24.54,"type":"Extraction","promoter":"Nussir ASA","material":"Copper"},
+      {"no":42,"name":"Sarytogan Graphite…","country":"Kazakhstan","bloc":"Non-EU","stress":3,"pollution":3,"trend":"Wetting","protectedArea":"No","lat":48.75,"lon":73.67,"type":"Extraction","promoter":"Sarytogan Graphite…","material":"Graphite (battery grade)"},
+      {"no":43,"name":"Songwe Hill Rare E…","country":"Malawi","bloc":"Non-EU","stress":1,"pollution":2,"trend":"Stable","protectedArea":"No","lat":-15.68,"lon":35.82,"type":"Extraction","promoter":"Mkango Resources …","material":"Rare Earth Elements for Magnets"},
+      {"no":44,"name":"Tungsten West","country":"United Kingdom","bloc":"Non-EU","stress":2,"pollution":5,"trend":"Wetting","protectedArea":"Within 1km","lat":50.42,"lon":-4.02,"type":"Extraction","promoter":"Tungsten West PLC","material":"Tungsten"},
+      {"no":45,"name":"Zandkopsdrift","country":"South Africa","bloc":"Non-EU","stress":5,"pollution":4,"trend":"Wetting","protectedArea":"No","lat":-30.87,"lon":17.97,"type":"Extraction","promoter":"Frontier Rare Earth…","material":"Rare Earth Elements for Magnets, Manganese (Battery grade)"}
+    ];
+
+    const esgSourceLibrary = {
+      ieaResponsible: {
+        label: "IEA responsible supply chains",
+        url: "https://www.iea.org/reports/sustainable-and-responsible-critical-mineral-supply-chains"
+      },
+      ieaOutlook: {
+        label: "IEA Outlook 2025",
+        url: "https://www.iea.org/reports/global-critical-minerals-outlook-2025"
+      },
+      bhrc: {
+        label: "BHRRC Tracker 2025",
+        url: "https://www.business-humanrights.org/en/from-us/briefings/transition-minerals-tracker-2025-global-analysis/"
+      },
+      irena: {
+        label: "IRENA critical materials",
+        url: "https://www.irena.org/Publications/2023/Jul/Geopolitics-of-the-Energy-Transition-Critical-Materials"
+      },
+      oecd: {
+        label: "OECD due diligence",
+        url: "https://www.oecd.org/en/publications/handbook-on-environmental-due-diligence-in-mineral-supply-chains_cef843bf-en.html"
+      },
+      globalWitness: {
+        label: "Global Witness · Myanmar",
+        url: "https://www.globalwitness.org/en/campaigns/natural-resource-governance/myanmars-poisoned-mountains/"
+      },
+      usgs: {
+        label: "USGS 2026",
+        url: "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026.pdf"
+      },
+      gri: {
+        label: "GRI 14 · Mining Sector",
+        url: "https://www.globalreporting.org/standards/standards-development/sector-standard-project-for-mining/"
+      },
+      tnfd: {
+        label: "TNFD · Metals & mining",
+        url: "https://tnfd.global/publication/additional-sector-guidance-metals-and-mining/"
+      },
+      irma: {
+        label: "IRMA Standard",
+        url: "https://responsiblemining.net/what-we-do/standard/"
+      },
+      gistm: {
+        label: "Global Tailings Standard",
+        url: "https://www.unep.org/resources/report/global-industry-standard-tailings-management"
+      },
+      mining2030: {
+        label: "Mining 2030",
+        url: "https://mining2030.org/"
+      }
+    };
+
+    const esgProfiles = {
+      "Copper": {
+        locations:"Chile · Peru · Andean copper belt",
+        E: {
+          level:"Very high",
+          bullets:[
+            "<strong>Overall risk</strong> Water scarcity, large tailings inventories and declining ore grades make copper one of the dashboard’s highest environmental exposures.",
+            "<strong>Carbon intensity · Medium</strong> Main emitting stage: mining, concentration and smelting/refining. Key drivers: declining ore grades, diesel and electricity use, haulage distance, grinding intensity and the power mix of smelters and refineries.",
+            "<strong>Hotspot · Chile and Peru</strong> The IEA estimates 52% of global copper production is already in high water-stress areas. Nearby farmers, Indigenous communities and ecosystems compete with mines for scarce water; failures can damage rivers, soils and livelihoods.",
+            "<strong>Constraint</strong> Lower grades mean more rock, energy and waste per tonne of copper. Desalination can reduce freshwater withdrawals, but adds infrastructure, power demand and cost while tailings liabilities remain.",
+            "<strong>Carbon accounting note</strong> Treat this label as a value-chain screen, not a producer score: Scope 1, Scope 2 and material Scope 3 emissions should be modelled at company, project and product-boundary level, reflecting ore grade, route, energy mix, transport distance, co-product allocation and technology choices."
+          ],
+          sources:["ieaResponsible","oecd"]
+        },
+        S: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Social exposure is high across the copper chain and can become very high at individual hotspots where community consent, Indigenous rights, land access and protest intersect.",
+            "<strong>Hotspot · Las Bambas, Peru</strong> The BHRRC Tracker records 74 allegations from 2010–2024, the largest project total in its dataset. Rural and Indigenous communities along the transport corridor face land, water and consultation disputes; protests and blockades can interrupt livelihoods and concentrate security risks.",
+            "<strong>Constraint</strong> Copper accounts for 513 tracked allegations, including 72 in 2024—more than any other transition mineral. Impacts accumulate across mines, roads and tailings, while remedy and meaningful consultation often lag project decisions."
+          ],
+          sources:["bhrc","ieaResponsible"]
+        },
+        G: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Long approvals, corruption exposure and unstable fiscal or resource-nationalism policies can delay the new mines needed to replace ageing supply.",
+            "<strong>Hotspot · Andean producers</strong> In Peru and Chile, governments must reconcile national revenue, environmental review and local consent. Communities bear prolonged uncertainty; workers and buyers bear stoppages or delayed investment when legitimacy breaks down.",
+            "<strong>Constraint</strong> The IEA places around half of copper, lithium, nickel and cobalt mining in high or very-high corruption-risk jurisdictions. Large copper projects also require long construction and permitting cycles, making early governance failures expensive to reverse."
+          ],
+          sources:["ieaResponsible","irena","ieaOutlook"]
+        },
+        watchlist:[
+          "<strong>Tailings and closure</strong> Test facility consequence classification, independent review, emergency readiness, financial assurance and long-term rehabilitation—not only current compliance.",
+          "<strong>Biodiversity and no-go areas</strong> Screen pits, roads, power and desalination infrastructure for habitat fragmentation, protected areas and cumulative basin impacts.",
+          "<strong>Workers and contractors</strong> Examine fatalities, process safety, occupational disease and whether contractor protections match those of direct employees.",
+          "<strong>Defenders and security</strong> Review protest policing, private or public security arrangements, grievance quality and any retaliation against community leaders.",
+          "<strong>Gender and benefit-sharing</strong> Check who receives jobs, procurement, compensation and revenues—and whether women carry disproportionate water, care or livelihood impacts.",
+          "<strong>Physical climate risk</strong> Stress-test drought, extreme rainfall and seismic exposure because they affect water supply, tailings stability, transport and closure liabilities."
+        ],
+        watchSources:["gri","tnfd","irma","gistm","mining2030"]
+      },
+      "Lithium": {
+        locations:"Atacama · Andean salt flats · China",
+        E: {
+          level:"Very high",
+          bullets:[
+            "<strong>Overall risk</strong> Water stress is the defining exposure for brine lithium; hard-rock mining and chemical conversion add land, waste and energy pressure.",
+            "<strong>Carbon intensity · High</strong> Main emitting stage: processing/refining, especially spodumene calcination and conversion to lithium hydroxide or carbonate. Key drivers: hard-rock versus brine route, fuel and electricity mix, reagent use, evaporation or pumping energy and long-distance concentrate transport.",
+            "<strong>Hotspot · Salar de Atacama and the Andean salt flats</strong> More than half of lithium output is produced in high water-stress areas. Indigenous pastoralists, farmers and wetland ecosystems can be affected when brine pumping alters connected groundwater systems.",
+            "<strong>Constraint</strong> Salt-flat hydrology is complex and cumulative impacts are difficult to attribute to one operator. Climate aridity, uncertain baselines and growing production can outpace monitoring and water-governance capacity.",
+            "<strong>Carbon accounting note</strong> Treat this label as a value-chain screen, not a producer score: Scope 1, Scope 2 and material Scope 3 emissions should be modelled at company, project and product-boundary level, reflecting ore grade, route, energy mix, transport distance, co-product allocation and technology choices."
+          ],
+          sources:["ieaResponsible","oecd"]
+        },
+        S: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Water access, free prior and informed consent, and benefit-sharing determine whether lithium expansion earns a durable social licence.",
+            "<strong>Hotspot · Chile, Argentina and Bolivia</strong> The IEA estimates roughly 80% of lithium projects are located in or near Indigenous territories. Atacameño and other salt-flat communities face risks to water-dependent livelihoods, cultural landscapes and participation in decisions.",
+            "<strong>Constraint</strong> The BHRRC Tracker records 131 lithium allegations from 2010–2024, including 29 in 2024. Consultation is often project-by-project even though water and ecological impacts are basin-wide."
+          ],
+          sources:["ieaResponsible","bhrc"]
+        },
+        G: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Permitting, state participation, royalties and domestic-processing rules can abruptly alter who controls value and who carries project costs.",
+            "<strong>Hotspot · South America and emerging African suppliers</strong> Chile’s state-led model and beneficiation or export rules in countries such as Zimbabwe can reshape contracts and timelines. Local workers may gain processing jobs, but policy shifts can strand projects or encourage poorly governed expansion.",
+            "<strong>Constraint</strong> The three largest refining countries held about 96% of lithium refining in 2024. Mine diversification therefore does not remove traceability, market-access or geopolitical dependence at the chemical-conversion stage."
+          ],
+          sources:["ieaOutlook","irena"]
+        },
+        watchlist:[
+          "<strong>Cumulative water balance</strong> Assess the entire salt-flat basin, connected aquifers and climate scenarios rather than treating each pumping permit in isolation.",
+          "<strong>Biodiversity</strong> Examine impacts on high-altitude wetlands, endemic species and migratory birds, including indirect effects from roads and worker settlements.",
+          "<strong>Closure and hydrology</strong> Require credible closure finance, monitoring and contingency plans for lasting changes to brine and freshwater systems.",
+          "<strong>Indigenous rights and defenders</strong> Test free, prior and informed consent, cultural-landscape impacts, grievance access and any intimidation of local representatives.",
+          "<strong>Gender and benefit-sharing</strong> Check whether women and remote communities participate in decisions and share contracts, jobs, revenues and water-security benefits.",
+          "<strong>Conversion chemicals and workers</strong> Trace reagents, waste, air emissions and occupational exposure at carbonate or hydroxide plants, not only at the mine."
+        ],
+        watchSources:["gri","tnfd","irma","mining2030","oecd"]
+      },
+      "Nickel": {
+        locations:"Sulawesi · Halmahera · Indonesia",
+        E: {
+          level:"Very high",
+          bullets:[
+            "<strong>Overall risk</strong> Indonesia’s coal-powered laterite processing, forest clearance and difficult tailings management give nickel an exceptionally high carbon and ecological footprint.",
+            "<strong>Carbon intensity · Very high</strong> Main emitting stage: processing/refining, especially laterite-to-NPI, matte, MHP or Class-1 nickel routes. Key drivers: laterite versus sulphide ore, coal-fired power, high-pressure acid leach or smelting route, acid use, tailings management and transport from island mines to industrial parks.",
+            "<strong>Hotspot · Sulawesi and Halmahera</strong> The IEA reports that laterite-to-nickel-pig-iron routes can emit roughly ten times more greenhouse gases than conventional sulphide-to-Class-1 nickel routes. Forest-edge villages, fishers and coastal ecosystems face air, water and habitat impacts.",
+            "<strong>Constraint</strong> Rapid industrial-park construction locks in coal power and compresses environmental review. High-pressure acid leach and other processing routes also create large waste streams whose safe long-term storage is technically demanding.",
+            "<strong>Carbon accounting note</strong> Treat this label as a value-chain screen, not a producer score: Scope 1, Scope 2 and material Scope 3 emissions should be modelled at company, project and product-boundary level, reflecting ore grade, route, energy mix, transport distance, co-product allocation and technology choices."
+          ],
+          sources:["ieaResponsible","oecd"]
+        },
+        S: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Worker safety, land acquisition, weak consultation and damage to fishing or farming livelihoods are the dominant social pain points.",
+            "<strong>Hotspot · Indonesian nickel belt</strong> Six Indonesian nickel operations appear in the BHRRC’s 2024 hotspot table. Workers, Indigenous and rural communities, and small-scale fishers face industrial accidents, pollution exposure, land conflict and income loss.",
+            "<strong>Constraint</strong> The Tracker records 107 nickel allegations from 2010–2024, including 28 in 2024. Fast, vertically integrated expansion can make independent monitoring, unions and community remedy slower than production growth."
+          ],
+          sources:["bhrc","ieaResponsible"]
+        },
+        G: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Export restrictions, concentrated ownership and rapid policy change create both sovereign-risk and accountability concerns.",
+            "<strong>Hotspot · Indonesia–China processing corridor</strong> Indonesia’s ore-export restrictions accelerated domestic smelting backed heavily by Chinese capital and technology. Buyers gain volume, but communities and workers can face blurred accountability across joint ventures and industrial parks.",
+            "<strong>Constraint</strong> The top three countries represented about 77% of nickel mining and 78% of refining in 2024. This concentration limits alternative supply when policy, accidents or environmental enforcement interrupt Indonesia’s chain."
+          ],
+          sources:["ieaOutlook","irena"]
+        },
+        watchlist:[
+          "<strong>Tailings and marine pathways</strong> Verify waste-storage design, acid-generating material controls, downstream receptors and emergency plans for heavy rainfall and earthquakes.",
+          "<strong>Deforestation and biodiversity</strong> Include direct mine clearance plus roads, ports, power plants and industrial parks in habitat and protected-area screening.",
+          "<strong>Process and contractor safety</strong> Review explosions, fires, heat, confined spaces, transport and whether migrant or contract workers can report hazards safely.",
+          "<strong>Community rights and security</strong> Examine land acquisition, fishing access, Indigenous consent, security-force conduct and remedies for pollution-linked livelihood loss.",
+          "<strong>Physical climate risk</strong> Test flood, cyclone, rainfall and coastal risks across mines, tailings, ports and coal-linked processing infrastructure.",
+          "<strong>Closure, revenues and local value</strong> Check rehabilitation bonds, tax and ownership transparency, local procurement and whether boomtown communities can withstand closure."
+        ],
+        watchSources:["gri","tnfd","irma","gistm","mining2030"]
+      },
+      "Cobalt": {
+        locations:"Kolwezi · Lualaba · DR Congo",
+        E: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Tailings, contaminated water and soil, and cobalt’s status as a copper by-product complicate responsibility for prevention and remediation.",
+            "<strong>Carbon intensity · High</strong> Main emitting stage: mining and hydrometallurgical processing/refining. Key drivers: copper or nickel co-product allocation, ore grade, acid leaching, electricity mix, diesel haulage and whether artisanal or industrial material enters the chain.",
+            "<strong>Hotspot · DRC Copperbelt around Kolwezi</strong> Industrial and artisanal workings overlap with dense settlements. Miners, women washing ore, children and nearby households can be exposed to metal-bearing dust, unsafe pits and polluted water.",
+            "<strong>Constraint</strong> Cobalt output is tied to copper economics, while artisanal ore can enter industrial trading chains through intermediaries. This makes environmental attribution and traceability difficult beyond the mine gate.",
+            "<strong>Carbon accounting note</strong> Treat this label as a value-chain screen, not a producer score: Scope 1, Scope 2 and material Scope 3 emissions should be modelled at company, project and product-boundary level, reflecting ore grade, route, energy mix, transport distance, co-product allocation and technology choices."
+          ],
+          sources:["ieaResponsible","oecd"]
+        },
+        S: {
+          level:"Very high",
+          bullets:[
+            "<strong>Overall risk</strong> Hazardous artisanal mining, child labour and weak bargaining power make cobalt the dashboard’s most acute social-risk profile.",
+            "<strong>Hotspot · Southern DR Congo</strong> An IEA-cited survey found children at about 30% of visited artisanal cobalt sites. Children and adult diggers face tunnel collapse, dust and exploitation; women and families often occupy the least protected parts of the chain.",
+            "<strong>Constraint</strong> The BHRRC Tracker records 83 cobalt allegations. Tenke Fungurume, KCC and Mutanda account for 18, 14 and 10 respectively, showing that serious social issues are not confined to informal mining."
+          ],
+          sources:["ieaResponsible","bhrc"]
+        },
+        G: {
+          level:"Very high",
+          bullets:[
+            "<strong>Overall risk</strong> Extreme DRC mine concentration, China-centred refining, corruption exposure and weak traceability magnify every environmental and social failure.",
+            "<strong>Hotspot · DRC–China supply corridor</strong> Artisanal ore may pass through traders before export and refining, making origin verification difficult. Miners and communities lose leverage while downstream buyers face forced-labour, child-labour and market-access exposure.",
+            "<strong>Constraint</strong> The top three countries held about 81% of cobalt mining and 89% of refining in 2024. Sudden quotas, export interventions or conflict therefore transmit quickly through the global chain."
+          ],
+          sources:["ieaOutlook","ieaResponsible","irena"]
+        },
+        watchlist:[
+          "<strong>ASM formalisation</strong> Test whether sourcing programmes improve legal access, safety and incomes rather than simply excluding artisanal miners from formal markets.",
+          "<strong>Tailings, legacy pollution and closure</strong> Examine cumulative copper-cobalt contamination, resettlement, rehabilitation finance and responsibility for abandoned workings.",
+          "<strong>Worker and child protection</strong> Verify age controls, tunnel safety, dust exposure, protective equipment and remedy throughout traders and subcontractors.",
+          "<strong>Gender impacts</strong> Assess harassment, unequal access to licences and trading, unpaid ore washing and whether livelihood programmes reach women directly.",
+          "<strong>Security and conflict financing</strong> Trace payments, armed actors, public or private security conduct, detention and retaliation against community representatives.",
+          "<strong>Revenue and benefit-sharing</strong> Check beneficial ownership, taxes and royalties, local procurement and whether mining revenues translate into services for affected communities."
+        ],
+        watchSources:["gri","irma","mining2030","oecd","bhrc"]
+      },
+      "Graphite": {
+        locations:"China · Madagascar · Mozambique · Tanzania",
+        E: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Mining dust and waste combine with chemical purification and energy-intensive shaping; synthetic and natural graphite carry very different footprints.",
+            "<strong>Carbon intensity · High</strong> Main emitting stage: processing/refining and anode production. Key drivers: natural versus synthetic route, purification chemistry, spheronisation and coating losses, high-temperature graphitisation, furnace fuels and the electricity mix in anode hubs.",
+            "<strong>Hotspot · China’s anode-material chain</strong> Workers and communities near purification and furnace operations can bear wastewater, chemical-handling and air-emission risks, while synthetic graphite can inherit the carbon intensity of the local power mix.",
+            "<strong>Constraint</strong> Battery qualification rewards consistent, ultra-high-purity material, concentrating processing in established hubs. Public route-level environmental data remain sparse, making natural-versus-synthetic comparisons difficult.",
+            "<strong>Carbon accounting note</strong> Treat this label as a value-chain screen, not a producer score: Scope 1, Scope 2 and material Scope 3 emissions should be modelled at company, project and product-boundary level, reflecting ore grade, route, energy mix, transport distance, co-product allocation and technology choices."
+          ],
+          sources:["ieaResponsible","oecd","ieaOutlook"]
+        },
+        S: {
+          level:"Moderate",
+          bullets:[
+            "<strong>Overall risk</strong> Social exposure varies sharply by production route and location; the core diligence issues are land acquisition, dust, occupational safety and local benefit-sharing.",
+            "<strong>Hotspot · Expanding African mines</strong> Rural communities and mine workers in Madagascar, Mozambique and Tanzania may face land, water, dust and employment pressures as new supply is developed for export.",
+            "<strong>Constraint</strong> Natural mining, chemical purification and synthetic-graphite furnaces have distinct impacts. Aggregated “graphite” reporting can obscure where workers and communities actually carry the burden."
+          ],
+          sources:["ieaResponsible","oecd"]
+        },
+        G: {
+          level:"Very high",
+          bullets:[
+            "<strong>Overall risk</strong> Processing concentration and export controls make graphite primarily a traceability, market-access and geopolitical chokepoint.",
+            "<strong>Hotspot · China</strong> Battery and vehicle makers depend on Chinese purification and anode capacity; newer non-Chinese projects must still qualify material with customers while competing against an established integrated chain.",
+            "<strong>Constraint</strong> The top three countries accounted for roughly 93% of graphite mining and 99% of refining in 2024. China’s graphite export controls since 2023 show how quickly concentration can become a licensing constraint."
+          ],
+          sources:["ieaOutlook","irena"]
+        },
+        watchlist:[
+          "<strong>Purification chemicals</strong> Trace hydrofluoric or alternative purification routes, wastewater treatment, air emissions, worker exposure and hazardous-waste disposal.",
+          "<strong>Energy and carbon route</strong> Separate natural from synthetic graphite and disclose electricity, furnace fuels and embodied emissions for qualified anode material.",
+          "<strong>Dust and occupational health</strong> Review ventilation, respiratory protection, exposure monitoring and contractor conditions from crushing through micronisation.",
+          "<strong>Land and biodiversity</strong> Screen expanding mines, access roads and waste facilities for habitat loss, water impacts and community land-use conflicts.",
+          "<strong>Closure and waste</strong> Require rehabilitation finance and plans for pits, waste rock, fine residues and contaminated process sites.",
+          "<strong>Traceability and local value</strong> Follow material through purification, coating and anode production; assess ownership transparency, taxes, jobs and local procurement."
+        ],
+        watchSources:["gri","tnfd","irma","oecd","ieaResponsible"]
+      },
+      "Rare earths": {
+        locations:"Kachin State, Myanmar · China",
+        E: {
+          level:"Very high",
+          bullets:[
+            "<strong>Overall risk</strong> Acid leaching, chemical separation and potentially radioactive tailings make rare earths one of the most severe location-dependent environmental profiles.",
+            "<strong>Carbon intensity · Very high</strong> Main emitting stage: separation and refining into individual oxides, plus alloy and magnet production where applicable. Key drivers: low mineral concentrations, acid leaching, solvent extraction, calcination, radioactive waste handling, coal-heavy power and repeated separation steps for heavy rare earths.",
+            "<strong>Hotspot · Kachin State, Myanmar</strong> Global Witness identified more than 2,700 leaching pools at almost 300 sites across an area comparable to Singapore. Local villages and downstream ecosystems face poisoned water, stripped hillsides and landslide risk.",
+            "<strong>Constraint</strong> Heavy rare earths are difficult to substitute and extraction occurs in weakly regulated conflict areas. Pollution can cross watersheds long after informal or militia-linked operators move on.",
+            "<strong>Carbon accounting note</strong> Treat this label as a value-chain screen, not a producer score: Scope 1, Scope 2 and material Scope 3 emissions should be modelled at company, project and product-boundary level, reflecting ore grade, route, energy mix, transport distance, co-product allocation and technology choices."
+          ],
+          sources:["globalWitness","ieaResponsible","oecd"]
+        },
+        S: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Community health, worker exposure, land loss and intimidation are acute where ionic-clay mining expands without meaningful consent or remedy.",
+            "<strong>Hotspot · Myanmar–China borderlands</strong> Kachin villagers, including Indigenous communities, report contaminated water and disappearing livelihoods; local labour performs hazardous manual work while armed actors control access and revenues.",
+            "<strong>Constraint</strong> The mining area feeds tributaries of the Ayeyarwady basin, home to roughly two-thirds of Myanmar’s population of about 54 million. Conflict and restricted civic space make independent monitoring and grievance mechanisms exceptionally weak."
+          ],
+          sources:["globalWitness","ieaResponsible"]
+        },
+        G: {
+          level:"Very high",
+          bullets:[
+            "<strong>Overall risk</strong> Informal conflict-economy mining feeds an extremely concentrated Chinese separation and magnet chain, combining human-rights, sanctions and export-control exposure.",
+            "<strong>Hotspot · Kachin–China supply route</strong> Global Witness found the trade financed armed groups linked to abuses, while all Myanmar rare-earth exports recorded from 2014–2020 went to China. Communities receive little leverage over value or remediation.",
+            "<strong>Constraint</strong> The top three countries held about 86% of mining and 97% of refining in 2024. Technical know-how and magnet capacity are harder to diversify than ore alone."
+          ],
+          sources:["globalWitness","ieaOutlook","irena"]
+        },
+        watchlist:[
+          "<strong>Radioactive and chemical waste</strong> Verify radionuclide characterisation, acid handling, lined storage, water treatment and long-term monitoring at separation facilities.",
+          "<strong>Watersheds and biodiversity</strong> Assess cumulative leaching, erosion, landslides and downstream exposure across national borders—not only the licensed footprint.",
+          "<strong>Conflict financing and security</strong> Trace payments to armed actors, sanctions exposure, forced labour, checkpoints and retaliation against local communities or journalists.",
+          "<strong>Workers and informal labour</strong> Review chemical exposure, pit stability, protective equipment, recruitment and access to remedy where subcontracting is opaque.",
+          "<strong>Closure and abandoned sites</strong> Identify who funds detoxification, slope stabilisation and monitoring when mobile or informal operators leave.",
+          "<strong>Downstream traceability</strong> Follow individual oxides into alloys and magnets; country-of-export data alone may not reveal mine origin or processing conditions."
+        ],
+        watchSources:["gri","tnfd","irma","oecd","globalWitness"]
+      },
+      "Manganese": {
+        locations:"Chiatura, Georgia · South Africa · Gabon",
+        E: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Open-pit disturbance, dust, tailings and water pollution are compounded by the chemical conversion required for high-purity battery material.",
+            "<strong>Carbon intensity · High</strong> Main emitting stage: processing/refining into high-purity manganese sulphate or electrolytic products. Key drivers: ore grade, beneficiation route, acid and reagent use, electricity mix, calcination or electrolysis energy and transport between ore mines and conversion plants.",
+            "<strong>Hotspot · Chiatura, Georgia</strong> The BHRRC Tracker records 35 allegations linked to the Chiatura manganese project, 13 of them in 2024. Mine workers and residents face overlapping environmental, health and livelihood concerns in a city dependent on mining.",
+            "<strong>Constraint</strong> Legacy workings and dispersed extraction make cumulative damage expensive to measure and remediate. Battery-grade conversion adds a second, geographically separate set of chemical-processing impacts.",
+            "<strong>Carbon accounting note</strong> Treat this label as a value-chain screen, not a producer score: Scope 1, Scope 2 and material Scope 3 emissions should be modelled at company, project and product-boundary level, reflecting ore grade, route, energy mix, transport distance, co-product allocation and technology choices."
+          ],
+          sources:["bhrc","oecd","ieaResponsible"]
+        },
+        S: {
+          level:"Moderate",
+          bullets:[
+            "<strong>Overall risk</strong> Social exposure is moderate at the global mineral level but can be high at specific locations where worker safety, wages, land access and dependence on one employer converge.",
+            "<strong>Hotspot · Chiatura</strong> The project generated the largest manganese hotspot in the Tracker. Workers and families can suffer simultaneously from unsafe or insecure work, pollution and income shocks when production is suspended or contested.",
+            "<strong>Constraint</strong> The Tracker records 52 manganese allegations from 2010–2024, including 16 in 2024. Economic dependence can weaken workers’ and residents’ ability to challenge conditions without risking livelihoods."
+          ],
+          sources:["bhrc","ieaResponsible"]
+        },
+        G: {
+          level:"High",
+          bullets:[
+            "<strong>Overall risk</strong> Concentrated ore supply, opaque contracting and China-centred battery-grade conversion create accountability and traceability gaps.",
+            "<strong>Hotspot · Ore producers versus conversion hubs</strong> South Africa, Gabon and Ghana supplied about 73% of estimated 2025 mine output, while high-purity conversion remains heavily centred in China. Mining communities bear extraction impacts, but value and chain control sit elsewhere.",
+            "<strong>Constraint</strong> Abundant ore can mask a specialised-product bottleneck: steel-grade manganese is not automatically suitable for batteries. Buyers must trace both the mine and the chemical-conversion route."
+          ],
+          sources:["usgs","irena","ieaResponsible"]
+        },
+        watchlist:[
+          "<strong>Tailings, dust and water</strong> Examine storage integrity, particulate exposure, runoff, acid drainage and cumulative impacts from dispersed or legacy workings.",
+          "<strong>Worker health and contractors</strong> Test controls for manganese dust and neurological exposure, fatalities, protective equipment and subcontracted labour.",
+          "<strong>Closure and rehabilitation</strong> Verify financial assurance, land restoration and transition plans for communities dependent on a single mine or processor.",
+          "<strong>Gender and livelihood resilience</strong> Check compensation, informal work, household health burdens and women’s access to jobs, procurement and grievance channels.",
+          "<strong>Revenue and ownership transparency</strong> Assess licences, beneficial ownership, taxes, royalties, local procurement and the distribution of public revenues.",
+          "<strong>Climate and biodiversity</strong> Screen water scarcity, extreme rainfall, erosion, habitat loss and infrastructure resilience across both ore mines and conversion plants."
+        ],
+        watchSources:["gri","tnfd","irma","gistm","mining2030"]
+      }
+    };
+
+    const select = document.querySelector("#mineral-select");
+    const tabs = document.querySelector("#mineral-tabs");
+    const esgTabs = document.querySelector("#esg-tabs");
+    const riskBars = document.querySelector("#risk-bars");
+    const waterMap = document.querySelector("#water-map");
+    const waterPopup = document.querySelector("#water-popup");
+    const waterHighList = document.querySelector("#water-high-list");
+    const waterFilterButtons = document.querySelectorAll(".map-filter");
+    const chartColors = ["#082f55","#e86f1d","#087d7b","#66852d","#c68a16","#a94b3d","#9a8770"];
+    const waterStressColors = {1:"#66852d",2:"#9aa45f",3:"#c68a16",4:"#e86f1d",5:"#a94b3d",null:"#9a8770"};
+    const waterMapProjects = waterProjects.filter(site => site.bloc === "EU" && site.stress !== null);
+    const waterBounds = {lonMin:-12, lonMax:31, latMin:35, latMax:71};
+    let activeMineralIndex = 0;
+    let miningYear = "2025";
+    let activeWaterFilter = "all";
+    let activeWaterProjectNo = 2;
+
+    function riskColor(value) {
+      if (value >= 85) return "#a94b3d";
+      if (value >= 65) return "#e86f1d";
+      if (value >= 45) return "#c68a16";
+      return "#66852d";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "Unscored").replace(/[&<>"']/g, character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        "\"":"&quot;",
+        "'":"&#039;"
+      }[character]));
+    }
+
+    function waterColor(score) {
+      return waterStressColors[score] || waterStressColors.null;
+    }
+
+    function waterStressLabel(score) {
+      return ({
+        1:"Low",
+        2:"Low-moderate",
+        3:"Moderate",
+        4:"High",
+        5:"Very high"
+      })[score] || "Unscored";
+    }
+
+    function projectToWaterMap(lon, lat) {
+      const x = 42 + ((lon - waterBounds.lonMin) / (waterBounds.lonMax - waterBounds.lonMin)) * 916;
+      const y = 46 + ((waterBounds.latMax - lat) / (waterBounds.latMax - waterBounds.latMin)) * 570;
+      return [x, y];
+    }
+
+    function waterClusterOffset(site) {
+      const cluster = waterMapProjects.filter(item =>
+        Math.abs(item.lat - site.lat) < .08 && Math.abs(item.lon - site.lon) < .12
+      );
+      if (cluster.length <= 1) return [0, 0];
+      const clusterIndex = cluster.findIndex(item => item.no === site.no);
+      const angle = (Math.PI * 2 * clusterIndex) / cluster.length - Math.PI / 2;
+      const radius = 7 + cluster.length * 1.2;
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    }
+
+    function waterPoint(site) {
+      const [x, y] = projectToWaterMap(site.lon, site.lat);
+      const [dx, dy] = waterClusterOffset(site);
+      return [x + dx, y + dy];
+    }
+
+    function waterLandPath(coordinates) {
+      return coordinates.map(([lon, lat], index) => {
+        const [x, y] = projectToWaterMap(lon, lat);
+        return `${index ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }).join(" ") + " Z";
+    }
+
+    function waterFilterPass(site) {
+      if (activeWaterFilter === "drying") return site.trend === "Drying";
+      if (activeWaterFilter === "high") return Number(site.stress) >= 4;
+      return true;
+    }
+
+    function renderWaterMap() {
+      const visibleSites = waterMapProjects.filter(waterFilterPass);
+      if (!visibleSites.some(site => site.no === activeWaterProjectNo)) {
+        activeWaterProjectNo = visibleSites[0]?.no || waterMapProjects[0].no;
+      }
+
+      const gridLon = [-10,0,10,20,30].map(lon => {
+        const [x] = projectToWaterMap(lon, 50);
+        return `<line x1="${x.toFixed(1)}" y1="38" x2="${x.toFixed(1)}" y2="626"></line>`;
+      }).join("");
+      const gridLat = [40,50,60,70].map(lat => {
+        const [, y] = projectToWaterMap(0, lat);
+        return `<line x1="34" y1="${y.toFixed(1)}" x2="966" y2="${y.toFixed(1)}"></line>`;
+      }).join("");
+
+      const landShapes = [
+        [[-10,36],[-9,43],[-5,48],[1,51],[6,54],[10,54],[13,57],[18,55],[22,58],[28,58],[31,54],[29,49],[25,45],[23,40],[18,39],[13,42],[8,43],[4,40],[1,37],[-4,36]],
+        [[-10,36],[-9,42],[-2,44],[3,42],[2,38],[-3,36]],
+        [[5,54],[10,60],[13,66],[19,71],[25,68],[28,62],[24,57],[18,56],[13,58],[9,56]],
+        [[-8,50],[-6,58],[0,58],[2,54],[-1,50]],
+        [[12,45],[15,42],[17,39],[16,37],[13,41],[11,44]],
+        [[20,41],[24,40],[27,38],[29,36],[24,36],[21,38]]
+      ].map(shape => `<path class="map-coastline" d="${waterLandPath(shape)}"></path>`).join("");
+
+      const countryLines = [
+        [[-9,43],[2,43],[9,47],[15,48],[23,47],[29,44]],
+        [[2,51],[8,50],[14,50],[22,50]],
+        [[10,60],[16,57],[24,58]],
+        [[17,46],[22,45],[25,43]]
+      ].map(line => {
+        const points = line.map(([lon, lat]) => projectToWaterMap(lon, lat).map(value => value.toFixed(1)).join(",")).join(" ");
+        return `<polyline class="map-country-line" points="${points}"></polyline>`;
+      }).join("");
+
+      const droughtZone = (lon, lat, rx, ry, level, rotate = 0) => {
+        const [x, y] = projectToWaterMap(lon, lat);
+        return `<ellipse class="map-drought ${level}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${rotate} ${x.toFixed(1)} ${y.toFixed(1)})"></ellipse>`;
+      };
+      const droughtZones = [
+        droughtZone(-6,39,82,118,"severe",-18),
+        droughtZone(-5,38,42,66,"extreme",-17),
+        droughtZone(-8,41,42,74,"moderate",-18),
+        droughtZone(2,46,58,105,"moderate",16),
+        droughtZone(8,49,58,96,"severe",-10),
+        droughtZone(14,50,46,86,"extreme",-5),
+        droughtZone(22,46,66,95,"severe",8),
+        droughtZone(25,44,42,70,"moderate",10),
+        droughtZone(16,63,70,120,"moderate",-18),
+        droughtZone(23,65,52,110,"severe",-8),
+        droughtZone(23,39,48,68,"severe",12)
+      ].join("");
+
+      const labels = [
+        {label:"Spain", lon:-5, lat:40},
+        {label:"Portugal", lon:-8.8, lat:39},
+        {label:"France", lon:2.5, lat:46.5},
+        {label:"Germany", lon:9, lat:51},
+        {label:"Czechia", lon:15.3, lat:49.6},
+        {label:"Finland", lon:25, lat:64.8},
+        {label:"Sweden", lon:17, lat:62.3},
+        {label:"Romania", lon:25, lat:45.8},
+        {label:"Greece", lon:22.7, lat:38.2}
+      ].map(item => {
+        const [x, y] = projectToWaterMap(item.lon, item.lat);
+        return `<text class="map-label" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${escapeHtml(item.label)}</text>`;
+      }).join("");
+
+      const markers = waterMapProjects.map(site => {
+        const [x, y] = waterPoint(site);
+        const visible = waterFilterPass(site);
+        const active = site.no === activeWaterProjectNo;
+        const radius = site.stress >= 5 ? 9.2 : site.stress >= 4 ? 8.5 : 7.4;
+        const title = `${site.name} — ${site.country} — water stress ${site.stress}`;
+        return `
+          <g class="water-marker ${visible ? "" : "dimmed"} ${active ? "active" : ""}" data-no="${site.no}" data-bloc="${site.bloc}" role="button" tabindex="${visible ? 0 : -1}" aria-label="${escapeHtml(title)}">
+            <title>${escapeHtml(title)}</title>
+            <circle class="marker-ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(radius + 4.4).toFixed(1)}"></circle>
+            <circle class="marker-core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${radius.toFixed(1)}" fill="${waterColor(site.stress)}"></circle>
+            <text class="marker-label" x="${x.toFixed(1)}" y="${(y + .4).toFixed(1)}">${site.stress}</text>
+          </g>`;
+      }).join("");
+
+      waterMap.innerHTML = `
+        <defs>
+          <linearGradient id="waterMapWash" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#fffdf8"></stop>
+            <stop offset=".55" stop-color="#f4efe5"></stop>
+            <stop offset="1" stop-color="#e8dcc8"></stop>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="1000" height="690" fill="url(#waterMapWash)"></rect>
+        <g class="map-grid">${gridLon}${gridLat}</g>
+        <g>${droughtZones}</g>
+        <g>${landShapes}</g>
+        <g>${countryLines}</g>
+        <g>${labels}</g>
+        <g>${markers}</g>`;
+
+      waterMap.querySelectorAll(".water-marker").forEach(marker => {
+        marker.addEventListener("click", () => selectWaterProject(Number(marker.dataset.no)));
+        marker.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectWaterProject(Number(marker.dataset.no));
+          }
+        });
+      });
+
+      renderWaterHighList(visibleSites);
+      selectWaterProject(activeWaterProjectNo);
+    }
+
+    function selectWaterProject(projectNo) {
+      activeWaterProjectNo = projectNo;
+      const site = waterMapProjects.find(item => item.no === projectNo) || waterMapProjects[0];
+      waterMap.querySelectorAll(".water-marker").forEach(marker => {
+        marker.classList.toggle("active", Number(marker.dataset.no) === projectNo);
+      });
+      renderWaterPopup(site);
+    }
+
+    function renderWaterPopup(site) {
+      const [x, y] = waterPoint(site);
+      waterPopup.style.left = `${Math.max(2, Math.min(78, (x / 1000) * 100))}%`;
+      waterPopup.style.top = `${Math.max(11, Math.min(83, (y / 690) * 100))}%`;
+      waterPopup.style.transform = x > 720 ? "translate(-105%, -54%)" : "translate(12px, -54%)";
+      waterPopup.innerHTML = `
+        <small>Project detail</small>
+        <h3>${escapeHtml(site.name)}</h3>
+        <p><b>Country</b> ${escapeHtml(site.country)}<br>
+        <b>Water stress</b> ${site.stress}/5 — ${waterStressLabel(site.stress)}<br>
+        <b>Mineral</b> ${escapeHtml(site.material)}</p>`;
+    }
+
+    function renderWaterHighList(sites) {
+      const highSites = sites.filter(site => Number(site.stress) >= 4);
+      const groups = highSites.reduce((acc, site) => {
+        acc[site.country] = acc[site.country] || [];
+        acc[site.country].push(site);
+        return acc;
+      }, {});
+      const entries = Object.entries(groups).sort((a, b) => b[1].length - a[1].length);
+      if (!entries.length) {
+        waterHighList.innerHTML = `<li><b>No stress 4-5 sites</b> This filter does not include high water-stress project entries.</li>`;
+        return;
+      }
+      waterHighList.innerHTML = entries.map(([country, items]) => {
+        const nameCounts = items.reduce((acc, site) => {
+          acc[site.name] = (acc[site.name] || 0) + 1;
+          return acc;
+        }, {});
+        const names = Object.entries(nameCounts).map(([name, count]) => `${escapeHtml(name)}${count > 1 ? ` x${count}` : ""}`).join("; ");
+        const stressRange = [...new Set(items.map(site => site.stress))].sort((a,b) => b - a).join("/");
+        return `<li><b>${escapeHtml(country)} · ${items.length} site${items.length > 1 ? "s" : ""} · stress ${stressRange}</b>${names}</li>`;
+      }).join("");
+    }
+
+    function renderEsg(mineralName) {
+      const labels = {E:"Environmental", S:"Social", G:"Governance"};
+      const levelSteps = {"Moderate":2, "High":3, "Very high":4};
+      const profile = esgProfiles[mineralName];
+      document.querySelector("#esg-mineral-name").textContent = `${mineralName} risk map`;
+      document.querySelector("#esg-critical-locations").textContent = `Critical locations · ${profile.locations}`;
+      document.querySelectorAll(".esg-tab").forEach(tab => {
+        const active = tab.dataset.mineral === mineralName;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      document.querySelector("#esg-grid").innerHTML = ["E","S","G"].map(key => {
+        const item = profile[key];
+        const steps = levelSteps[item.level] || 1;
+        const levelClass = `level-${item.level.toLowerCase().replaceAll(" ", "-")}`;
+        const scale = [1,2,3,4].map(step => `<span class="${step <= steps ? "on" : ""}"></span>`).join("");
+        const sourceLinks = item.sources.map(sourceKey => {
+          const source = esgSourceLibrary[sourceKey];
+          return `<a href="${source.url}" target="_blank" rel="noreferrer">${source.label}</a>`;
+        }).join(" · ");
+        const bullets = item.bullets.map(bullet => `<li>${bullet}</li>`).join("");
+        return `
+          <article class="esg-card">
+            <div class="esg-card-top">
+              <span class="esg-letter">${key}</span>
+              <h3>${labels[key]}</h3>
+              <span class="esg-level ${levelClass}">${item.level}</span>
+            </div>
+            <div class="exposure-scale" role="img" aria-label="${labels[key]} exposure: ${item.level}">${scale}</div>
+            <ul class="esg-bullets">${bullets}</ul>
+            <div class="esg-sources">Sources: ${sourceLinks}</div>
+          </article>`;
+      }).join("");
+      const watchSources = profile.watchSources.map(sourceKey => {
+        const source = esgSourceLibrary[sourceKey];
+        return `<a href="${source.url}" target="_blank" rel="noreferrer">${source.label}</a>`;
+      }).join(" · ");
+      document.querySelector("#esg-watchlist").innerHTML = `
+        <div class="esg-watchlist-head">
+          <h3>Additional risks to test at entity and site level</h3>
+          <p>${mineralName} · due-diligence checklist</p>
+        </div>
+        <ul>${profile.watchlist.map(item => `<li>${item}</li>`).join("")}</ul>
+        <div class="esg-sources">Framework references: ${watchSources}</div>`;
+    }
+
+    function renderDonut(elementId, legendId, values, label) {
+      let cursor = 0;
+      const stops = values.map(([country, share], index) => {
+        const start = cursor;
+        cursor += share;
+        return `${chartColors[index % chartColors.length]} ${start}% ${cursor}%`;
+      });
+      const donut = document.querySelector(elementId);
+      donut.style.background = `conic-gradient(${stops.join(",")})`;
+      donut.setAttribute("aria-label", `${label}: ${values.map(v => `${v[0]} ${v[1]} percent`).join(", ")}`);
+      document.querySelector(legendId).innerHTML = values.map(([country, share], index) => `
+        <div class="legend-row">
+          <span class="legend-dot" style="background:${chartColors[index % chartColors.length]}"></span>
+          <b title="${country}">${country}</b>
+          <span>${share}%</span>
+        </div>`).join("");
+    }
+
+    function render(index) {
+      const mineral = minerals[index];
+      activeMineralIndex = index;
+      select.value = String(index);
+      document.querySelectorAll(".tab").forEach((tab, i) => tab.classList.toggle("active", i === index));
+      document.querySelector("#mineral-name").textContent = mineral.name;
+      document.querySelector("#mineral-use").textContent = mineral.use;
+      document.querySelector("#mineral-verdict").textContent = mineral.verdict;
+      document.querySelector("#outlook").textContent = mineral.outlook;
+      document.querySelector("#trend").textContent = mineral.trend;
+      document.querySelector("#mineral-callout").textContent = mineral.callout;
+      renderEsg(mineral.name);
+      renderMiningDonut();
+      renderDonut("#processing-donut", "#processing-legend", mineral.processing, `${mineral.name} processing shares`);
+      riskBars.innerHTML = Object.entries(mineral.risks).map(([label, value]) => `
+        <div class="risk-row">
+          <span class="risk-label">${label}</span>
+          <div class="track" role="img" aria-label="${label}: ${value} out of 100">
+            <div class="fill" style="width:${value}%;background:${riskColor(value)}"></div>
+          </div>
+          <span class="score">${value}</span>
+        </div>`).join("");
+    }
+
+    function renderMiningDonut() {
+      const mineral = minerals[activeMineralIndex];
+      renderDonut("#mining-donut", "#mining-legend", mineral.mining[miningYear], `${mineral.name} ${miningYear} mining shares`);
+      document.querySelector("#mining-data-note").textContent = miningYear === "2025"
+        ? "Rounded USGS 2025 estimates (2025e)."
+        : "Rounded revised USGS 2024 estimates.";
+      ["2024","2025"].forEach(year => {
+        const button = document.querySelector(`#mining-year-${year}`);
+        const active = year === miningYear;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    minerals.forEach((mineral, index) => {
+      const option = document.createElement("option");
+      option.value = index;
+      option.textContent = mineral.name;
+      select.appendChild(option);
+
+      const button = document.createElement("button");
+      button.className = "tab";
+      button.type = "button";
+      button.textContent = mineral.name;
+      button.addEventListener("click", () => render(index));
+      tabs.appendChild(button);
+
+      const esgButton = document.createElement("button");
+      esgButton.className = "esg-tab";
+      esgButton.type = "button";
+      esgButton.dataset.mineral = mineral.name;
+      esgButton.setAttribute("role", "tab");
+      esgButton.setAttribute("aria-selected", "false");
+      esgButton.textContent = mineral.name;
+      esgButton.addEventListener("click", () => renderEsg(mineral.name));
+      esgTabs.appendChild(esgButton);
+    });
+
+    select.addEventListener("change", event => render(Number(event.target.value)));
+    document.querySelector("#mining-year-2024").addEventListener("click", () => {
+      miningYear = "2024";
+      renderMiningDonut();
+    });
+    document.querySelector("#mining-year-2025").addEventListener("click", () => {
+      miningYear = "2025";
+      renderMiningDonut();
+    });
+
+    render(0);
+  </script>
+</body>
+</html>
